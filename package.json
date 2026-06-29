@@ -1,0 +1,7 @@
+{
+  "name": "skingpt",
+  "private": true,
+  "scripts": {
+    "dev": "npx -y serve . -l 3000 --no-clipboard"
+  }
+}

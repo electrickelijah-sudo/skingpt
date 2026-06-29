@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkinGPT — Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-1:#0a0a0f; --bg-2:#0f0f17; --bg-3:#12121a; --border:#2a2a3a;
+  --text:#e4e4ef; --muted:#7a7a95; --accent:#6c5ce7; --accent-2:#8b5cf6;
+  --green:#00b894; --red:#e74c3c;
+}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg-1);color:var(--text);display:grid;grid-template-rows:56px 1fr auto;height:100vh;overflow:hidden}
+.hdr{padding:0 20px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-bottom:1px solid var(--border);background:rgba(10,10,15,.85);backdrop-filter:blur(14px);gap:16px;position:relative;z-index:5}
+.brand{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.brand em{font-style:normal;color:var(--accent)}
+.brand-row{display:flex;align-items:center;gap:10px}
+.pill{font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(0,184,148,.12);color:var(--green);border:1px solid rgba(0,184,148,.25);font-weight:700;letter-spacing:.3px}
+.actions{display:flex;gap:8px}
+button.icon{padding:8px 10px;border-radius:10px;background:var(--bg-3);border:1px solid var(--border);color:var(--text);cursor:pointer;font-weight:600;font-size:12px}
+button.icon:hover{border-color:var(--accent);color:#fff}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:0}
+.sidebar{border-right:1px solid var(--border);background:linear-gradient(180deg,rgba(18,18,26,.9),rgba(15,15,23,.95));backdrop-filter:blur(10px);overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.panel-title{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{padding:12px 14px;border-radius:12px;background:var(--bg-3);border:1px solid var(--border);cursor:pointer;transition:.15s ease}
+.item:hover{border-color:var(--accent);transform:translateY(-1px)}
+.item b{display:block;font-size:12px;font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.chat{display:flex;flex-direction:column;min-height:0;position:relative}
+.messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:18px;max-width:780px;width:100%;margin:0 auto}
+.msg{display:flex;gap:14px;animation:fadeUp .25s ease}
+.msg.user{flex-direction:row-reverse}
+.avatar{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;letter-spacing:.5px}
+.msg.ai .avatar{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+.msg.user .avatar{background:var(--bg-3);color:var(--muted)}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.bubble{max-width:84%;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.65;word-break:break-word}
+.msg.ai .bubble{background:var(--bg-3);border:1px solid var(--border);border-top-left-radius:6px}
+.msg.user .bubble{background:linear-gradient(135deg,#5f4cd8,#7a65e5);color:#fff;border-top-right-radius:6px}
+.bubble img{image-rendering:pixelated;border:1px solid var(--border);border-radius:10px;background:#0b0b14;display:block;margin:14px 0 10px;max-width:260px}
+.bubble .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bubble .btn{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.bubble .btn:hover{border-color:var(--accent);color:#fff}
+.bubble .btn.primary{background:var(--green);border-color:rgba(0,184,148,.35);color:#fff}
+.bubble .btn.primary:hover{background:#00d2a0}
+.spinner{display:flex;gap:5px;padding:6px 0}
+.spinner span{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:bounce .7s infinite alternate}
+.spinner span:nth-child(2){animation-delay:.15s}
+.spinner span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{to{opacity:.25;transform:translateY(-7px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar{padding:14px 18px;border-top:1px solid var(--border);background:rgba(10,10,15,.92);backdrop-filter:blur(14px)}
+.bar-inner{display:grid;grid-template-columns:1fr auto;gap:10px;max-width:780px;margin:0 auto}
+.bar input{flex:1;padding:14px 16px;background:var(--bg-3);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:15px;outline:none;min-width:0}
+.bar input:focus{border-color:var(--accent)}
+.bar button{padding:14px 22px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:none;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer}
+.bar button:hover{filter:saturate(1.2)}
+.bar button:disabled{opacity:.45;cursor:not-allowed}
+.preset{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px 8px;max-width:780px;margin:0 auto;width:100%}
+.pill-btn{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-3);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.pill-btn:hover{border-color:var(--accent);color:#a29bfe}
+
+.empty{color:var(--muted);text-align:center;font-size:13px;margin-top:18px}
+.toast{position:fixed;right:16px;bottom:16px;padding:10px 14px;border-radius:12px;background:var(--bg-3);border:1px solid var(--border);color:var(--text);font-size:12px;opacity:0;transform:translateY(6px);transition:.2s}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="brand-row">
+    <div class="brand">Skin<em>GPT</em> <span class="pill">PRO</span></div>
+  </div>
+  <div></div>
+  <div class="actions">
+    <button class="icon" id="clearBtn" title="Clear history">New chat</button>
+    <button class="icon" id="galleryBtn" title="Open gallery">Gallery</button>
+    <button class="icon" id="settingsBtn" title="Settings">Settings</button>
+  </div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="panel-title">Sessions</div>
+    <div class="list" id="sessionList"><div class="empty">No saved sessions yet.</div></div>
+  </aside>
+  <div class="chat">
+    <div class="messages" id="chat">
+      <div class="msg ai">
+        <div class="avatar">AI</div>
+        <div class="bubble">Welcome to <b>SkinGPT Pro</b>. I remember what we discussed and can refine earlier looks. Try: <i>"Generate a dark ninja"</i> or <i>"Make the last skin icy with blue eyes"</i>.</div>
+      </div>
+    </div>
+    <div class="preset">
+      <button class="pill-btn" data-prompt="Generate a dark ninja skin with glowing red eyes">Ninja</button>
+      <button class="pill-btn" data-prompt="Generate a cyberpunk character with neon blue circuits">Cyberpunk</button>
+      <button class="pill-btn" data-prompt="Generate a fire elemental with orange and red flames">Fire</button>
+      <button class="pill-btn" data-prompt="Refine the last skin to be winter themed with ice crystals">Refine winter</button>
+      <button class="pill-btn" data-prompt="Generate a medieval knight with golden armor and a red cape">Knight</button>
+    </div>
+    <div class="bar">
+      <div class="bar-inner">
+        <input id="input" placeholder="Describe your skin, or ask for a refinement..." autofocus>
+        <button id="sendBtn">Generate</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="avatar.js"></script>
+<script>
+const KEY='skingpt.pro.v4';
+const LS_SESSIONS='skingpt.sessions.v2';
+const LS_CURRENT='skingpt.current.v2';
+const LS_PROMPTS='skingpt.prompts.v1';
+
+let profile = loadJSON(KEY, {
+  user:{name:'Rider',style:''},
+  last_seed: 0,
+  last_tags:[],
+  lastSkinBase64: null
+});
+let sessions = loadJSON(LS_SESSIONS, {});
+let currentId = localStorage.getItem(LS_CURRENT) || null;
+
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const sessionListEl = document.getElementById('sessionList');
+const toastEl = document.getElementById('toast');
+
+init();
+renderSessions();
+if (currentId && sessions[currentId]) loadSession(currentId);
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  currentId = makeId();
+  sessions[currentId] = newSession();
+  persist();
+  renderSessions();
+  addWelcome();
+});
+
+document.getElementById('galleryBtn').addEventListener('click', openGalleryModal);
+document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+sendBtn.addEventListener('click', () => send(inputEl.value));
+inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(inputEl.value); }});
+document.querySelectorAll('.pill-btn').forEach((btn)=> btn.addEventListener('click', ()=> send(btn.dataset.prompt)));
+
+function init(){
+  if (!currentId || !sessions[currentId]) {
+    currentId = makeId();
+    sessions[currentId] = newSession();
+    persist();
+  }
+}
+function makeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function ts(){ return new Date().toISOString(); }
+
+function newSession(){
+  return {
+    id: makeId(),
+    title:'New chat',
+    created: ts(),
+    updated: ts(),
+    messages:[]
+  };
+}
+
+function persist(){
+  localStorage.setItem(LS_SESSIONS, JSON.stringify(sessions));
+  localStorage.setItem(LS_CURRENT, currentId);
+  localStorage.setItem(KEY, JSON.stringify(profile));
+}
+
+function loadJSON(k, fallback){
+  try { const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; } catch(e){ return fallback; }
+}
+
+function addWelcome(){
+  chatEl.innerHTML='';
+  append('ai', 'Welcome to <b>SkinGPT Pro</b>. I remember your prior styles and can carry them forward. What should we design today?');
+}
+
+function loadSession(id){
+  currentId = id;
+  persist();
+  chatEl.innerHTML='';
+  const s = sessions[id];
+  (s.messages||[]).forEach(m => appendBubble(m.role, m.content));
+  refreshScroll();
+}
+
+function renderSessions(){
+  const ids = Object.keys(sessions).sort((a,b)=> sessions[b].updated.localeCompare(sessions[a].updated));
+  if (!ids.length){ sessionListEl.innerHTML='<div class="empty">No saved sessions yet.</div>'; return; }
+  sessionListEl.innerHTML = ids.map(id=>{
+    const s=sessions[id];
+    const active = id===currentId ? 'style="border-color:var(--accent);background:rgba(108,92,231,.08)"':'';
+    const when = new Date(s.updated).toLocaleString(undefined, {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    return `<div class="item" ${active} data-id="${id}">
+      <b>${esc(s.title)}</b>
+      <div class="meta"><span>${when}</span><span>Open</span></div>
+    </div>`;
+  }).join('');
+  sessionListEl.querySelectorAll('.item').forEach(el=> el.addEventListener('click', ()=> loadSession(el.dataset.id)));
+}
+
+function renderText(text, container){
+  container.innerHTML = text;
+  container.querySelectorAll('pre code').forEach(block=>{
+    const out = document.createElement('div');
+    out.className='actions';
+    const copy=document.createElement('button');
+    copy.className='btn';
+    copy.textContent='Copy';
+    copy.onclick=()=>{ navigator.clipboard.writeText(block.textContent||''); toast('Copied to clipboard'); };
+    out.appendChild(copy);
+    block.parentNode.insertBefore(out, block.nextSibling);
+  });
+}
+
+function append(role, text, extras){ appendBubble(role, text, extras); refreshScroll(); }
+function appendBubble(role, html, extras){
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role==='user'?'user':'ai');
+  const actionsHtml = extras ? '<div class="actions">' + extras.join('') + '</div>' : '';
+  div.innerHTML = `<div class="avatar">${role==='ai'?'AI':'You'}</div><div class="bubble">${actionsHtml}<div class="body">${html}</div></div>`;
+  chatEl.appendChild(div);
+  return div.querySelector('.body');
+}
+
+async function send(text){
+  const msg = (text||inputEl.value||'').trim();
+  if (!msg) return;
+  inputEl.value='';
+
+  if (['New chat','-'].includes((sessions[currentId].title))) sessions[currentId].title = msg.slice(0,40);
+  sessions[currentId].updated = ts();
+  sessions[currentId].messages.push({role:'user', content:msg, ts:ts()});
+  persist();
+  renderSessions();
+  append('user', esc(msg));
+
+  showSpinner();
+  sendBtn.disabled=true;
+  try{
+    await chatLoop(msg);
+  } finally {
+    sendBtn.disabled=false;
+    removeSpinner();
+  }
+}
+
+async function chatLoop(msg){
+  let completion;
+  try{
+    completion = await callPolinationsLLM(buildMessages(msg));
+  }catch(e){
+    completion = {ok:false, err:e.message};
+  }
+  if (!completion || !completion.ok) {
+    append('ai', `<span style="color:var(--red)">Something went wrong. ${esc(completion && completion.err || 'Unknown error')}</span>`);
+    return;
+  }
+
+  const text = completion.text;
+  sessions[currentId].messages.push({role:'assistant', content:text, ts:ts()});
+  persist();
+
+  if (text.includes('[GENERATE]')){
+    const desc = text.replace(/\[GENERATE\]/g,'').trim();
+    updateProfile(desc);
+    try{
+      const img = await callGenerate(desc);
+      profile.lastSkinBase64 = img;
+      persist();
+      const extras = [];
+      extras.push(`<a class="btn primary" href="${img}" download="skin_${Date.now()}.png">Download Skin (64x64)</a>`);
+      extras.push(`<button class="btn" id="copySkinBtn">Copy Skin</button>`);
+      extras.push(`<button class="btn" id="makeAvatarBtn">Create avatar</button>`);
+      const b = append('ai', esc(desc) + `<br><br>${esc(text)}<img src="${img}" alt="${esc(desc)}">`, extras);
+      afterGenerateExtras(img, desc);
+    }catch(e){
+      append('ai', `<span style="color:var(--red)">Image failed: ${esc(e.message)}</span>`);
+    }
+  } else {
+    append('ai', renderMarkdown(text));
+  }
+  updateMemory(msg);
+}
+
+async function callPolinationsLLM(messages){
+  const res = await fetch('https://text.pollinations.ai/', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ messages, model:'openai', seed: Math.floor(Math.random()*100000) })
+  });
+  if (!res.ok) return {ok:false, err:`LLM ${res.status}`};
+  return { ok:true, text: await res.text() };
+}
+
+async function callGenerate(desc){
+  profile.last_tags = profile.last_tags.filter(t => !(t===desc));
+  profile.last_tags.unshift(desc);
+  if (profile.last_tags.length>30) profile.last_tags.length=30;
+
+  const style = [profile.user.style, desc].filter(Boolean).join(', ');
+  const encoded = encodeURIComponent(style
+    + '. pixel art minecraft skin texture, top-down flat unwrap, 64x64, no shading, transparent, white background, front facing, crisp edges');
+  const seed = profile.user.seed || profile.last_seed || Date.now();
+  profile.last_seed = seed;
+  persist();
+
+  const url = `https://image.pollinations.ai/prompt/${encoded}?width=512&height=512&seed=${seed}&nologo=true`;
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.crossOrigin='anonymous';
+    img.onload = ()=>{
+      const cv = document.createElement('canvas');
+      cv.width=64; cv.height=64;
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(img,0,0,64,64);
+      resolve(cv.toDataURL('image/png'));
+    };
+    img.onerror = ()=> reject(new Error('Image failed to load'));
+    img.src = url;
+  });
+}
+
+function buildMessages(msg){
+  const memory = (profile.last_tags.slice(0,4).join(', '));
+  const person = profile.user.name||'Rider';
+  const base64 = profile.lastSkinBase64
+    ? `\nPreviously generated Minecraft skin base64 image is attached to ${person}.`
+    : '';
+  let sys = `You are SkinGPT Pro, a Minecraft skin expert and designer for ${person}.
+  Keep responses concise. If asked to generate/rework a skin, describe it briefly and end with [GENERATE].
+  You remember this user's style: ${profile.user.style || 'none yet'}.
+  Recent themes they liked: ${memory||'none yet'}.
+  Do not invent downloads/links.${base64}`;
+  const msgs = [{role:'system', content: sys.trim()}];
+  const recent = (sessions[currentId].messages || []).slice(-14);
+  recent.forEach(m=> msgs.push({role:m.role, content:m.content}));
+  return msgs;
+}
+
+function updateProfile(desc){
+  try{
+    const ref = profile.last_tags.find(t=> t.length>8) || desc;
+    if (ref) profile.user.style = ref;
+  }catch(e){}
+}
+
+function updateMemory(msg){
+  try{
+    const text = (msg||'').toLowerCase();
+    const tags = text.match(/(ninja|cyberpunk|fire|ice|dark|neon|steampunk|robot|knight|samurai|hacker|skeleton|zombie|king|wizard|winter|gold|red|blue|purple|black)/g) || [];
+    tags.forEach(t=>{
+      if (!profile.last_tags.includes(t)) profile.last_tags.unshift(t);
+    });
+    if (profile.last_tags.length>30) profile.last_tags.length=30;
+    persist();
+  }catch(e){}
+}
+
+function afterGenerateExtras(img, desc){
+  const avatarBtn = document.getElementById('makeAvatarBtn');
+  if (avatarBtn){
+    avatarBtn.onclick = ()=> makeAvatarFromLast(img);
+  }
+  const copyBtn = document.getElementById('copySkinBtn');
+  if (copyBtn){
+    copyBtn.onclick = async ()=>{
+      try{
+        const blob = await (await fetch(img)).blob();
+        await navigator.clipboard.write([
+          new ClipboardItem({[blob.type]: blob})
+        ]);
+        toast('Skin copied to clipboard');
+      }catch(e){ toast('Copy failed: ' + e.message); }
+    };
+  }
+}
+
+async function makeAvatarFromLast(skinDataUrl){
+  showSpinner();
+  sendBtn.disabled=true;
+  try{
+    const avatarUrl = await window.renderMinecraftAvatar(skinDataUrl, 160);
+    const extras = [];
+    extras.push(`<a class="btn primary" href="${avatarUrl}" download="avatar_${Date.now()}.png">Download Avatar</a>`);
+    append('ai', 'Here is your <b>Minecraft character avatar</b> rendered from this skin:', extras);
+  }catch(e){
+    append('ai', `<span style="color:var(--red)">Avatar failed: ${esc(e.message)}</span>`);
+  }finally{
+    sendBtn.disabled=false;
+    removeSpinner();
+  }
+}
+
+function showSpinner(){
+  const div = document.createElement('div');
+  div.className='msg ai'; div.id='spinner';
+  div.innerHTML=`<div class="avatar">AI</div><div class="bubble"><div class="spinner"><span></span><span></span><span></span></div></div>`;
+  chatEl.appendChild(div); refreshScroll();
+}
+function removeSpinner(){ const s=document.getElementById('spinner'); if(s) s.remove(); }
+
+function refreshScroll(){ chatEl.scrollTop = chatEl.scrollHeight; }
+function esc(t){ return (t||'').replace(/[&<>"]+/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderMarkdown(text){
+  let s = esc(text);
+  s = s.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+  s = s.replace(/\*(.*?)\*/g, '<i>$1</i>');
+  s = s.replace(/```([\s\S]*?)```/g, (_,code)=>`<pre><code>${code}</code></pre>`);
+  s = s.replace(/^### (.*)$/gm,'<h3>$1</h3>');
+  s = s.replace(/^## (.*)$/gm,'<h2>$1</h2>');
+  return s.replace(/\n/g,'<br>');
+}
+
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'),1800); }
+
+function openGalleryModal(){
+  const imgs=[];
+  document.querySelectorAll('#chat .bubble img').forEach(img=> imgs.push(img.src));
+  if (!imgs.length) return toast('No skins to show yet.');
+  const overlay=document.createElement('div');
+  overlay.innerHTML=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:999">
+    <div style="background:#12121a;border:1px solid #2a2a3a;border-radius:16px;padding:16px;max-width:95vw">
+      <div style="display:flex;justify-content:space-between;color:#e4e4ef;font-weight:700;margin-bottom:10px">
+        <span>Gallery</span><button id="closeGallery" style="background:transparent;border:0;color:#e4e4ef;cursor:pointer">Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:800px">${imgs.map(src=>`<img src="${src}" style="image-rendering:pixelated;border:1px solid #2a2a3a;border-radius:10px;background:#0b0b14;max-width:100%"/>`).join('')}</div>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.id==='closeGallery' || e.target.tagName==='BUTTON') overlay.remove(); });
+}
+
+function openSettingsModal(){
+  const overlay=document.createElement('div');
+  overlay.innerHTML=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:999">
+    <div style="background:#12121a;border:1px solid #2a2a3a;border-radius:16px;padding:20px;width:min(420px,95vw)">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:#e4e4ef;font-weight:800;margin-bottom:14px">
+        <span>Settings</span>
+        <button id="closeSettings" style="background:transparent;border:0;color:#e4e4ef;cursor:pointer">Close</button>
+      </div>
+      <label style="color:#9393a8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px">Your name</label>
+      <input id="nameField" value="${esc(profile.user.name||'')}" style="width:100%;padding:12px;background:#1a1a26;border:1px solid #2a2a3a;border-radius:10px;color:#e4e4ef;margin-bottom:18px"/>
+      <label style="color:#9393a8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px">Preferred style tags</label>
+      <input id="styleField" value="${esc(profile.user.style||'')}" placeholder="e.g. dark, neon, pixel art, crisp edges" style="width:100%;padding:12px;background:#1a1a26;border:1px solid #2a2a3a;border-radius:10px;color:#e4e4ef;margin-bottom:20px"/>
+      <button id="saveSettings" class="btn primary" style="display:inline-block;padding:12px;border-radius:10px;background:var(--green);color:#fff;border:none;font-weight:800;cursor:pointer">Save</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  const save=()=>{
+    profile.user.name = document.getElementById('nameField').value.trim() || profile.user.name;
+    profile.user.style = document.getElementById('styleField').value.trim();
+    persist();
+    overlay.remove();
+    toast('Settings saved');
+  };
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.id==='closeSettings' || e.target.tagName==='BUTTON') overlay.remove(); });
+  document.getElementById('saveSettings').onclick = save;
+}
+</script>
+</body>
+</html>
